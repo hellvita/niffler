@@ -1,13 +1,13 @@
 'use client';
-import { useState } from 'react';
+import { useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { format, addDays, subDays, parseISO } from 'date-fns';
 import { Button } from './Button';
-import { CommittedDateInput } from './CommittedDateInput';
+import { DateInput } from './DateInput';
 
 export function DateNavigator({ date }: { date: string }) {
   const router = useRouter();
-  const [showPicker, setShowPicker] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const parsed = parseISO(date);
 
   const navigate = (d: Date) => router.push(`/day/${format(d, 'yyyy-MM-dd')}`);
@@ -25,27 +25,27 @@ export function DateNavigator({ date }: { date: string }) {
 
       <div className="relative flex-1 text-center">
         <button
-          onClick={() => setShowPicker((v) => !v)}
+          onClick={() => {
+            try {
+              inputRef.current?.showPicker();
+            } catch {
+              inputRef.current?.focus();
+            }
+          }}
           className="text-base font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-secondary)] transition-colors"
         >
           {format(parsed, 'EEEE, MMMM d, yyyy')}
         </button>
-        {showPicker && (
-          <div className="absolute left-1/2 -translate-x-1/2 top-full mt-1 z-10 w-fit shadow-md">
-            <CommittedDateInput
-              key={date}
-              autoFocus
-              onCommit={(d) => {
-                router.push(`/day/${d}`);
-                setShowPicker(false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') setShowPicker(false);
-              }}
-              onBlur={() => setShowPicker(false)}
-            />
-          </div>
-        )}
+        <DateInput
+          ref={inputRef}
+          value={date}
+          tabIndex={-1}
+          aria-hidden
+          onChange={(e) => {
+            if (e.target.value) router.push(`/day/${e.target.value}`);
+          }}
+          className="pointer-events-none absolute inset-0 opacity-0"
+        />
       </div>
 
       <Button
