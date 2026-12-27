@@ -160,4 +160,20 @@ export const handlers = [
         },
       })
   ),
+
+  http.get(`${BASE}/drive/authorize-url`, () =>
+    HttpResponse.json({ url: 'https://accounts.google.com/o/oauth2/v2/auth?mock=1' })
+  ),
+  http.get(`${BASE}/drive/status`, () =>
+    HttpResponse.json({
+      connected: false,
+      folderName: null,
+      canSync: false,
+      hasData: false,
+    })
+  ),
+  http.get(`${BASE}/drive/access-token`, () => HttpResponse.json({ accessToken: 'mock-token' })),
+  http.post(`${BASE}/drive/folder`, () => new HttpResponse(null, { status: 204 })),
+  http.delete(`${BASE}/drive`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${BASE}/drive/sync`, () => new HttpResponse(null, { status: 204 })),
 ];
