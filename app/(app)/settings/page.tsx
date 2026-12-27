@@ -4,6 +4,7 @@ import { CategoryManager } from '@/components/settings/CategoryManager';
 import { LimitManager } from '@/components/settings/LimitManager';
 import { ColumnPreferencesForm } from '@/components/settings/ColumnPreferencesForm';
 import { DeleteAccountSection } from '@/components/settings/DeleteAccountSection';
+import { DriveBackupSection } from '@/components/settings/DriveBackupSection';
 import { ExportAllSection } from '@/components/settings/ExportAllSection';
 import { ThemeToggle } from '@/components/settings/ThemeToggle';
 
@@ -18,10 +19,16 @@ function Section({ heading, children }: { heading: string; children: React.React
   );
 }
 
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ drive?: string }>;
+}) {
   const cookieStore = await cookies();
   const emailCookie = cookieStore.get('user_email');
   const email = emailCookie ? decodeURIComponent(emailCookie.value) : '';
+  const { drive } = await searchParams;
+  const justConnected = drive === 'connected';
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8 flex flex-col gap-10">
@@ -54,6 +61,7 @@ export default async function SettingsPage() {
       </Section>
 
       <Section heading="Data">
+        <DriveBackupSection justConnected={justConnected} />
         <ExportAllSection />
       </Section>
 
